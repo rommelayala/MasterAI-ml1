@@ -1,0 +1,18 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+model/registry/*
+!model/registry/.gitkeep
+*.pkl
+data/raw/*
+!data/raw/elliptic.zip
+.ipynb_checkpoints/
+build/
+*.egg-info/
+
+# capa bronce local: respuestas crudas de la API (y restos del proyecto anterior)
+data/bronze/*
+!data/bronze/.gitkeep

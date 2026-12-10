@@ -1,0 +1,1 @@
+data/raw/elliptic.zip filter=lfs diff=lfs merge=lfs -text
