@@ -78,4 +78,3 @@ edges_df = pd.read_csv("hf://datasets/yhoma/elliptic-bitcoin-dataset/elliptic_tx
 ### License
 
 This dataset is released under the MIT License.
-

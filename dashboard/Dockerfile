@@ -1,9 +1,8 @@
 FROM python:3.12-slim
 
 WORKDIR /srv
-COPY common /tmp/common
 COPY dashboard/requirements.txt .
-RUN pip install --no-cache-dir /tmp/common -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 COPY dashboard/app.py .
 
 EXPOSE 8501

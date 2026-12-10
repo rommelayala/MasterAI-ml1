@@ -1,63 +1,43 @@
 # Data
 
-The project uses the **Elliptic Data Set** as its main data. There is no synthetic data. The data comes as a zip file. Unzip it before training the models or running the pipeline (see [where it lives in git](#where-it-lives-in-git)).
+Main data: the **Elliptic Bitcoin dataset**, a public and anonymised graph of Bitcoin transactions labelled illicit or
+licit (MIT licence). No synthetic data and no personal data. Source:
+[Kaggle](https://www.kaggle.com/ellipticco/elliptic-data-set); copy used: Hugging Face `yhoma/elliptic-bitcoin-dataset`.
+Original description: [dataset card](03-elliptic-dataset-card.md).
 
-| Source | Location | Use | Status |
-| --- | --- | --- | --- |
-| Elliptic Data Set | `data/raw/elliptic/` and `data/raw/elliptic.zip` | Bronze layer: training, testing and the pipeline | Downloaded and in use. Loader: `pipeline/etl/transform.py` |
+## Files (`data/raw/elliptic/`)
 
-> The data is public and anonymised. No personal data is stored in this repository.
+| File | Rows | Content |
+|---|---|---|
+| `elliptic_txs_features.csv` (690 MB) | 203,769 | No header. Column 1 `txId`, column 2 time step (1-49), then 165 anonymous variables (93 local, 72 aggregated from neighbours). The time step is not a model variable |
+| `elliptic_txs_classes.csv` | 203,769 | `txId,class` |
+| `elliptic_txs_edgelist.csv` | 234,355 | Bitcoin flow between two transactions. Not used yet |
 
-## Terminology
+## Labels
 
-- **Feature**: a functionality of the app (F01, F02...). See the [roadmap](05-roadmap.md).
-- **Variable**: an input column of the model, such as the 165 Elliptic variables. In machine learning these are often called "features"; here we avoid that word to prevent confusion.
+| Class | Meaning | Count | Share |
+|---|---|---|---|
+| `1` | Illicit (scam, ransomware...) | 4,545 | 2.2 % |
+| `2` | Licit (exchange, service...) | 42,019 | 20.6 % |
+| `unknown` | Not labelled | 157,205 | 77.1 % |
 
-## Elliptic Data Set (raw)
+Only 22.9 % is labelled, and about 10 % of that is illicit.
 
-Bitcoin transaction graph with illicit / licit labels. Original source: [Kaggle, Elliptic Data Set](https://www.kaggle.com/ellipticco/elliptic-data-set). Mirror used: Hugging Face `yhoma/elliptic-bitcoin-dataset` (MIT license). More detail is in the [original dataset card](03-elliptic-dataset-card.md).
+## Rules
 
-### Files
+- Split by **time step**, never at random.
+- `unknown` rows are dropped. They are not "licit".
+- The variables are anonymous, so Elliptic **cannot** test tax patterns (splitting, wash trading, unjustified sales).
+- Variables, distributions, missing values and biases are **not analysed yet**: that is
+  [F19](06-features/F19-dataset-analysis.md). Do not state any of them before the notebook computes it.
 
-| File | Size | Rows | Content |
-| --- | --- | --- | --- |
-| `elliptic_txs_features.csv` | 690 MB | 203,769 | No header. Column 1 = `txId`, column 2 = time step (1 to 49), then 165 anonymous variables (93 local, 72 aggregated from one-hop neighbours). 167 columns in total. The time step is kept apart and is not a model variable |
-| `elliptic_txs_classes.csv` | 3 MB | 203,769 | Header `txId,class` |
-| `elliptic_txs_edgelist.csv` | 4 MB | 234,355 | Header `txId1,txId2`. Directed edge: Bitcoin flow between two transactions |
+## Where it lives in git
 
-### Labels (`class`)
+`data/raw/` is git-ignored except `data/raw/elliptic.zip` (149 MB, Git LFS). Run `git lfs install` **before** `git
+clone`, then `unzip data/raw/elliptic.zip -d data/raw/`.
 
-| Value | Meaning | Count | Share |
-| --- | --- | --- | --- |
-| `1` | Illicit (scam, ransomware, etc.) | 4,545 | 2.2% |
-| `2` | Licit (exchange, service, etc.) | 42,019 | 20.6% |
-| `unknown` | Not labelled | 157,205 | 77.1% |
+## Citation
 
-Only 22.9% of the transactions are labelled, and only about 10% of those are illicit. Use Recall, Precision and F1, not accuracy.
-
-### Rules for using it
-
-- Split train and test **by time step**, never at random, to avoid mixing future and past (see the decisions log in `docs/05-roadmap.md`).
-- Drop or treat `unknown` rows separately. They are not "licit".
-- The 165 variables are anonymous, so Elliptic **cannot** test the three tax patterns (splitting, wash trading, unjustified sales). Reasons shown to the user come from variable importance, not from named patterns.
-
-Load example:
-
-```python
-import pandas as pd
-
-feats = pd.read_csv("data/raw/elliptic/elliptic_txs_features.csv", header=None)
-classes = pd.read_csv("data/raw/elliptic/elliptic_txs_classes.csv")
-edges = pd.read_csv("data/raw/elliptic/elliptic_txs_edgelist.csv")
-```
-
-### Where it lives in git
-
-- `data/raw/` is git-ignored, **except** `data/raw/elliptic.zip` (149 MB), which is stored with **Git LFS** because GitHub rejects files over 100 MB.
-- To get it on another machine, run `git lfs install` **before** `git clone`. Otherwise you get a small text pointer instead of the zip.
-- To use it: `unzip data/raw/elliptic.zip -d data/raw/`.
-- The free LFS plan has 1 GB of storage and 1 GB of bandwidth per month. Every clone or pull of the zip uses part of that bandwidth.
-
-### Citation
-
-Weber, M. et al. (2019). *Anti-money laundering in bitcoin: Experimenting with graph convolutional networks for financial forensics.* KDD '19 Workshop on Anomaly Detection in Finance. See the BibTeX in the [dataset card](03-elliptic-dataset-card.md).
+Weber, M. et al. (2019). *Anti-money laundering in bitcoin: Experimenting with graph convolutional networks for
+financial forensics.* KDD '19 Workshop on Anomaly Detection in Finance. BibTeX in the [dataset
+card](03-elliptic-dataset-card.md).

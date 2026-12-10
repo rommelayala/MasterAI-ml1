@@ -1,0 +1,14 @@
+[global]
+line-length = 120
+disable = ["MD033"]
+exclude = ["docs/03-elliptic-dataset-card.md"]
+
+[MD013]
+line_length = 120
+code_blocks = false
+tables = false
+
+[MD024]
+siblings_only = true
+
+[MD041]

@@ -13,6 +13,5 @@ data/raw/*
 build/
 *.egg-info/
 
-# capa bronce local: respuestas crudas de la API (y restos del proyecto anterior)
-data/bronze/*
-!data/bronze/.gitkeep
+# internal documentation (project logbook)
+docs/08-bitacora.md

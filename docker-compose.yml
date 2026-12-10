@@ -1,4 +1,4 @@
-name: elliptic-risk
+name: elliptic-ml
 
 services:
   db:
@@ -16,49 +16,19 @@ services:
       retries: 10
 
   trainer:
-    build: &model-build
+    build:
       context: .
       dockerfile: model/Dockerfile
-    command: ["python", "-m", "app.train"]
+    profiles: ["train"]
+    env_file: .env
     environment:
+      DB_HOST: db
       RAW_DIR: /srv/raw/elliptic
     volumes:
       - ./data/raw/elliptic:/srv/raw/elliptic:ro
       - ./model/registry:/srv/registry
-
-  model-api:
-    build: *model-build
-    environment:
-      MODEL_VERSION: ${MODEL_VERSION}
-    volumes:
-      - ./model/registry:/srv/registry:ro
-    ports:
-      - "8000:8000"
-    depends_on:
-      trainer:
-        condition: service_completed_successfully
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 5s
-      retries: 20
-
-  pipeline:
-    build:
-      context: .
-      dockerfile: pipeline/Dockerfile
-    env_file: .env
-    environment:
-      DB_HOST: db
-      MODEL_API_URL: http://model-api:8000
-      RAW_DIR: /srv/raw/elliptic
-      BRONZE_DIR: /srv/bronze
-    volumes:
-      - ./data/raw/elliptic:/srv/raw/elliptic:ro
-      - ./data/bronze:/srv/bronze
     depends_on:
       db:
-        condition: service_healthy
-      model-api:
         condition: service_healthy
 
   dashboard:
@@ -68,13 +38,10 @@ services:
     env_file: .env
     environment:
       DB_HOST: db
-      MODEL_API_URL: http://model-api:8000
     ports:
-      - "8501:8501"
+      - "8502:8501"
     depends_on:
       db:
-        condition: service_healthy
-      model-api:
         condition: service_healthy
 
 volumes:
